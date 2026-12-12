@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Age in Days & Countdown Calculator</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131a2a;
+      --border: #1f293d;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.25);
+      --success: #34d399;
+      --warning: #fbbf24;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 20px;
+      line-height: 1.4;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #0d1320;
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #06101d;
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+
+    .input-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input[type="date"],
+    input[type="text"] {
+      width: 100%;
+      background: #0d1320;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 16px;
+      padding: 13px 14px;
+      border-radius: 14px;
+      outline: none;
+      color-scheme: dark;
+    }
+
+    input[type="date"]:focus,
+    input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+
+    .preset-btn {
+      background: #0d1320;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .preset-btn:hover,
+    .preset-btn:active {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .calc-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      border: none;
+      padding: 15px;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+      transition: transform 0.15s ease;
+      margin-bottom: 20px;
+    }
+
+    .calc-btn:active {
+      transform: scale(0.98);
+    }
+
+    .result-box {
+      background: #0d1320;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      text-align: center;
+      display: none;
+    }
+
+    .result-box.visible {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .big-number {
+      font-size: 42px;
+      font-weight: 900;
+      color: var(--accent);
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+
+    .big-unit {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+
+    .live-ticker {
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      color: var(--success);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 6px;
+    }
+
+    .stat-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .milestone-box {
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--warning);
+      line-height: 1.4;
+      margin-bottom: 12px;
+    }
+
+    .share-btn {
+      width: 100%;
+      background: #1e293b;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 11px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .share-btn:active {
+      background: #273549;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <span class="badge">Time & Age Utility</span>
+    <h1>Age in Days & Countdown</h1>
+    <p class="subtitle">See exact days lived since your birthday or count down to any major life event in real time.</p>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabAge" onclick="switchMode('age')">Age in Days</button>
+      <button class="tab-btn" id="tabCountdown" onclick="switchMode('countdown')">Event Countdown</button>
+    </div>
+
+    <div class="input-group" id="eventNameGroup" style="display: none;">
+      <label for="eventName">Event Title</label>
+      <input type="text" id="eventName" placeholder="e.g. New Year, Exam Day, Trip..." />
+    </div>
+
+    <div class="input-group">
+      <label id="dateLabel" for="targetDate">Select Your Birth Date</label>
+      <input type="date" id="targetDate" />
+    </div>
+
+    <div class="presets" id="presetContainer"></div>
+
+    <button class="calc-btn" onclick="calculateTime()">Calculate Exact Days</button>
+
+    <div class="result-box" id="resultBox">
+      <div class="result-label" id="resultTitle">Total Time Lived</div>
+      <div class="big-number" id="mainDays">0</div>
+      <div class="big-unit" id="mainUnit">Days Alive</div>
+
+      <div class="live-ticker" id="liveTicker">00d 00h 00m 00s</div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-val" id="statWeeks">0</div>
+          <div class="stat-lbl">Weeks</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="statHours">0</div>
+          <div class="stat-lbl">Hours</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="statMinutes">0</div>
+          <div class="stat-lbl">Minutes</div>
+        </div>
+      </div>
+
+      <div class="milestone-box" id="milestoneText"></div>
+
+      <button class="share-btn" id="copyBtn" onclick="copyResult()">Copy Result to Share</button>
+    </div>
+  </div>
+
+  <script>
+    let currentMode = 'age';
+    let tickerInterval = null;
+    let lastShareText = '';
+
+    const agePresets = [
+      { label: '18 Years Ago', yearsOffset: -18 },
+      { label: '22 Years Ago', yearsOffset: -22 },
+      { label: '25 Years Ago', yearsOffset: -25 },
+      { label: '30 Years Ago', yearsOffset: -30 }
+    ];
+
+    const countdownPresets = [
+      { label: 'New Year 2027', date: '2027-01-01', title: 'New Year 2027' },
+      { label: '+30 Days', daysOffset: 30, title: '30-Day Goal' },
+      { label: '+100 Days', daysOffset: 100, title: '100-Day Challenge' },
+      { label: '+1 Year', yearsOffset: 1, title: '1 Year From Today' }
+    ];
+
+    function formatDateInput(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function renderPresets() {
+      const container = document.getElementById('presetContainer');
+      container.innerHTML = '';
+
+      if (currentMode === 'age') {
+        agePresets.forEach(p => {
+          const btn = document.createElement('button');
+          btn.className = 'preset-btn';
+          btn.textContent = p.label;
+          btn.onclick = () => {
+            const d = new Date();
+            d.setFullYear(d.getFullYear() + p.yearsOffset);
+            document.getElementById('targetDate').value = formatDateInput(d);
+            calculateTime();
+          };
+          container.appendChild(btn);
+        });
+      } else {
+        countdownPresets.forEach(p => {
+          const btn = document.createElement('button');
+          btn.className = 'preset-btn';
+          btn.textContent = p.label;
+          btn.onclick = () => {
+            document.getElementById('eventName').value = p.title;
+            if (p.date) {
+              document.getElementById('targetDate').value = p.date;
+            } else if (p.daysOffset) {
+              const d = new Date();
+              d.setDate(d.getDate() + p.daysOffset);
+              document.getElementById('targetDate').value = formatDateInput(d);
+            } else if (p.yearsOffset) {
+              const d = new Date();
+              d.setFullYear(d.getFullYear() + p.yearsOffset);
+              document.getElementById('targetDate').value = formatDateInput(d);
+            }
+            calculateTime();
+          };
+          container.appendChild(btn);
+        });
+      }
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      document.getElementById('tabAge').classList.toggle('active', mode === 'age');
+      document.getElementById('tabCountdown').classList.toggle('active', mode === 'countdown');
+      document.getElementById('eventNameGroup').style.display = mode === 'countdown' ? 'block' : 'none';
+      document.getElementById('dateLabel').textContent = mode === 'age' ? 'Select Your Birth Date' : 'Select Target Date';
+      document.getElementById('resultBox').classList.remove('visible');
+      if (tickerInterval) clearInterval(tickerInterval);
+
+      const defaultDate = new Date();
+      if (mode === 'age') {
+        defaultDate.setFullYear(defaultDate.getFullYear() - 22);
+      } else {
+        defaultDate.setDate(defaultDate.getDate() + 30);
+      }
+      document.getElementById('targetDate').value = formatDateInput(defaultDate);
+      renderPresets();
+    }
+
+    function calculateTime() {
+      const dateStr = document.getElementById('targetDate').value;
+      if (!dateStr) return;
+
+      const [year, month, day] = dateStr.split('-').map(Number);
+      const selectedDate = new Date(year, month - 1, day, 0, 0, 0);
+
+      if (tickerInterval) clearInterval(tickerInterval);
+
+      function updateDisplay() {
+        const now = new Date();
+        let diffMs = currentMode === 'age' ? (now - selectedDate) : (selectedDate - now);
+        const isPast = diffMs < 0;
+        const absMs = Math.abs(diffMs);
+
+        const totalSeconds = Math.floor(absMs / 1000);
+        const totalMinutes = Math.floor(totalSeconds / 60);
+        const totalHours = Math.floor(totalMinutes / 60);
+        const totalDays = Math.floor(totalHours / 24);
+        const totalWeeks = (totalDays / 7).toFixed(1);
+
+        const remHours = totalHours % 24;
+        const remMinutes = totalMinutes % 60;
+        const remSeconds = totalSeconds % 60;
+
+        document.getElementById('mainDays').textContent = totalDays.toLocaleString('en-US');
+        document.getElementById('statWeeks').textContent = Number(totalWeeks).toLocaleString('en-US');
+        document.getElementById('statHours').textContent = totalHours.toLocaleString('en-US');
+        document.getElementById('statMinutes').textContent = totalMinutes.toLocaleString('en-US');
+
+        const liveStr = `${totalDays.toLocaleString('en-US')}d ${String(remHours).padStart(2, '0')}h ${String(remMinutes).padStart(2, '0')}m ${String(remSeconds).padStart(2, '0')}s`;
+        document.getElementById('liveTicker').textContent = liveStr;
+
+        if (currentMode === 'age') {
+          if (isPast) {
+            document.getElementById('resultTitle').textContent = 'Future Date Selected';
+            document.getElementById('mainUnit').textContent = 'Days Until Birth Date';
+            document.getElementById('milestoneText').textContent = 'Switch to Event Countdown mode to track upcoming dates.';
+          } else {
+            document.getElementById('resultTitle').textContent = 'Exact Age in Days';
+            document.getElementById('mainUnit').textContent = 'Days Lived on Earth';
+
+            const nextMilestone = (Math.floor(totalDays / 1000) + 1) * 1000;
+            const daysToMilestone = nextMilestone - totalDays;
+            const milestoneDate = new Date(now.getTime() + daysToMilestone * 86400000);
+            const mDateFormatted = milestoneDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+            document.getElementById('milestoneText').textContent =
+              `Next Milestone: ${nextMilestone.toLocaleString('en-US')} days old in ${daysToMilestone.toLocaleString('en-US')} days (${mDateFormatted})`;
+
+            lastShareText = `I have been alive for ${totalDays.toLocaleString('en-US')} days (${totalHours.toLocaleString('en-US')} hours)! Check your exact age in days.`;
+          }
+        } else {
+          const eventTitle = document.getElementById('eventName').value.trim() || 'Target Event';
+          if (isPast) {
+            document.getElementById('resultTitle').textContent = `${eventTitle} (Passed)`;
+            document.getElementById('mainUnit').textContent = 'Days Since Event';
+            document.getElementById('milestoneText').textContent = `This date passed ${totalDays.toLocaleString('en-US')} days ago.`;
+            lastShareText = `${totalDays.toLocaleString('en-US')} days have passed since ${eventTitle}.`;
+          } else {
+            document.getElementById('resultTitle').textContent = `Countdown to ${eventTitle}`;
+            document.getElementById('mainUnit').textContent = 'Days Remaining';
+            const percentYear = Math.min(100, ((365 - Math.min(365, totalDays)) / 365 * 100)).toFixed(1);
+            document.getElementById('milestoneText').textContent =
+              totalDays <= 365
+                ? `365-Day Window Progress: ${percentYear}% completed`
+                : `That's approximately ${(totalDays / 365.25).toFixed(1)} years away.`;
+            lastShareText = `Only ${totalDays.toLocaleString('en-US')} days left until ${eventTitle}!`;
+          }
+        }
+      }
+
+      updateDisplay();
+      document.getElementById('resultBox').classList.add('visible');
+      tickerInterval = setInterval(updateDisplay, 1000);
+    }
+
+    function copyResult() {
+      if (!lastShareText) return;
+      navigator.clipboard.writeText(lastShareText).then(() => {
+        const btn = document.getElementById('copyBtn');
+        btn.textContent = 'Copied to Clipboard!';
+        setTimeout(() => {
+          btn.textContent = 'Copy Result to Share';
+        }, 2000);
+      });
+    }
+
+    // Initialize default state on load
+    switchMode('age');
+    calculateTime();
+  </script>
+</body>
+  </html>
